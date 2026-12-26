@@ -1,0 +1,39 @@
+dwg-dxf-converter
+Copyright (C) 2026 doddul-del
+https://github.com/doddul-del/dwg-dxf-converter
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 of the License (GPL-3.0-only). See the LICENSE file.
+
+Third-party components
+======================
+
+1. @mlightcad/libredwg-web 0.10.0
+   - Source:  https://github.com/mlightcad/libredwg-web
+   - Package: https://www.npmjs.com/package/@mlightcad/libredwg-web
+   - License: GNU General Public License v3.0 (GPL-3.0)
+   - Author:  MLight Lee
+
+   A DWG/DXF JavaScript parser built on GNU LibreDWG and compiled to
+   WebAssembly. This project bundles it unmodified: the npm package's
+   wasm/libredwg-web.wasm (SHA-256 below) is embedded in the converter's Web
+   Worker bundle at build time, and its JavaScript modules are bundled by Vite.
+
+   libredwg-web.wasm SHA-256:
+   cdc12050d2fdf31a7ea61be2df3cc8a73c5c18be8336d40123d243c0d84695fa
+
+2. GNU LibreDWG
+   - Source:  https://www.gnu.org/software/libredwg/
+   - Mirror:  https://github.com/LibreDWG/libredwg
+   - License: GNU General Public License v3.0 (GPL-3.0)
+   - Copyright (C) 2009-2026 Free Software Foundation, Inc.
+
+   The DWG reader/writer behind @mlightcad/libredwg-web.
+
+Changes
+=======
+The third-party files are used without modification. This project adds only
+its own page, worker and error-handling code (see src/ and index.html).
+
+No warranty: see LICENSE (GNU GPL v3.0), sections 15 and 16.

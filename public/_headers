@@ -1,0 +1,43 @@
+# Cloudflare Pages headers for dwg-dxf-converter.
+#
+# The whole conversion runs entirely in the browser. The WASM binary is embedded
+# in the worker bundle at build time, so nothing is fetched at runtime and the CSP
+# can stay at `connect-src 'none'`: no code path in this page can send anything
+# to any server.
+#
+# Note on `script-src`:
+#   'wasm-unsafe-eval' lets the browser compile the WebAssembly module.
+#   'unsafe-eval' is required by the pinned upstream build of
+#   @mlightcad/libredwg-web 0.10.0: Emscripten's embind generates its call
+#   invokers at runtime with `new Function(...)` (the build is compiled with
+#   dynamic execution enabled). Only same-origin code runs here and no
+#   attacker-controlled string is ever evaluated; `connect-src 'none'` is
+#   unaffected, so no data can leave the device either way.
+#   This was verified in headless Chromium: without 'unsafe-eval' the first
+#   LibreDWG call fails with "EvalError: Evaluating a string as JavaScript
+#   violates ... `unsafe-eval` is not an allowed source of script".
+
+/*
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: public, max-age=300, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/LICENSE
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/NOTICE
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/favicon.svg
+  Content-Type: image/svg+xml
+  Cache-Control: public, max-age=86400

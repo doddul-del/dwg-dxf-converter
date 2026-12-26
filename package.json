@@ -1,0 +1,24 @@
+{
+  "name": "dwg-dxf-converter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone browser-local DWG to DXF converter (GPL-3.0, LibreDWG WebAssembly)",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "0.10.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}
