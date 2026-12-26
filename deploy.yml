@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 doddul-del — https://github.com/doddul-del/dwg-dxf-converter
+#
+# Builds the static site and deploys dist/ to Cloudflare Pages.
+# Required repository secrets:
+#   CLOUDFLARE_API_TOKEN   — API token with "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  — Cloudflare account ID
+#
+# Tag alignment: pushing a tag vX.Y.Z is only deployed when X.Y.Z equals
+# package.json "version", so the deployed source always matches the tag.
+
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build and deploy (Cloudflare Pages)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check tag matches package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::Tag v${tag} does not match package.json version ${pkg}"
+            exit 1
+          fi
+          echo "Tag v${tag} == package.json ${pkg}"
+
+      - name: Build
+        run: npm run build
+
+      - name: Check Cloudflare credentials
+        id: cf
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets are not configured — skipping deploy (the build above still ran)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.cf.outputs.skip == 'false'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy dist
+            --project-name=dwg-dxf-converter
+            --branch=main
+            --commit-hash=${{ github.sha }}
